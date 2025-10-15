@@ -1,0 +1,94 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nuvende-app
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      - ./:/var/www/html
+      - ./docker/php/local.ini:/usr/local/etc/php/conf.d/local.ini
+    ports:
+      - "8000:80"
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
+      - DB_CONNECTION=mysql
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_DATABASE=nuvende
+      - DB_USERNAME=nuvende
+      - DB_PASSWORD=nuvende123
+      - CACHE_DRIVER=redis
+      - SESSION_DRIVER=redis
+      - REDIS_HOST=redis
+      - REDIS_PASSWORD=null
+      - REDIS_PORT=6379
+      - NUVENDE_ENV=homologacao
+      - NUVENDE_BASE_URL=https://api-h.nuvende.com.br
+      - NUVENDE_CLIENT_ID=de846a35-d51d-42c6-9ffe-b5a71a0685dd
+      - NUVENDE_CLIENT_SECRET=teste2025
+      - NUVENDE_PIX_KEY=59ba4ca7-e1d4-433f-8dbf-77e692434a69
+      - NUVENDE_ACCOUNT_ID=d9c4e578-fd05-4de0-8543-fb32235114a5
+    depends_on:
+      - mysql
+      - redis
+    networks:
+      - nuvende-network
+
+  mysql:
+    image: mysql:8.0
+    container_name: nuvende-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: nuvende
+      MYSQL_USER: nuvende
+      MYSQL_PASSWORD: nuvende123
+      MYSQL_ROOT_PASSWORD: root123
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql/my.cnf:/etc/mysql/my.cnf
+    ports:
+      - "3306:3306"
+    networks:
+      - nuvende-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: nuvende-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - nuvende-network
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: nuvende-phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      PMA_USER: nuvende
+      PMA_PASSWORD: nuvende123
+    ports:
+      - "8080:80"
+    depends_on:
+      - mysql
+    networks:
+      - nuvende-network
+
+volumes:
+  mysql_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  nuvende-network:
+    driver: bridge
