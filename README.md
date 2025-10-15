@@ -12,6 +12,17 @@ Este projeto é uma aplicação web que permite aos usuários:
 - Gerar códigos QR para pagamentos
 - Integração com a API da Nuvende para processamento de pagamentos
 
+## 📸 Screenshots
+
+### Tela de Login
+![Tela de Login](assets/login.png)
+
+### Dashboard - Visualização de Cobranças
+![Dashboard - Lista de Cobranças](assets/get.png)
+
+### Criação de Nova Cobrança
+![Criar Cobrança](assets/create.png)
+
 ## 🚀 Tecnologias Utilizadas
 
 - **Backend**: Laravel 12.x (PHP 8.2+)
